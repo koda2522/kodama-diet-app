@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>兒玉ダイエット</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh}
+.app{max-width:430px;margin:0 auto;padding:.75rem}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem}
+.header h1{font-size:17px;font-weight:600}
+.streak-badge{display:flex;align-items:center;gap:4px;background:#fff8e6;border-radius:20px;padding:5px 11px;border:1px solid #f0d080}
+.streak-badge .sn{font-size:16px;font-weight:700;color:#BA7517}
+.streak-badge .sl{font-size:10px;color:#BA7517}
+.tabs{display:flex;gap:3px;background:#e8e8e2;border-radius:12px;padding:4px;margin-bottom:1rem}
+.tab{flex:1;padding:8px 2px;font-size:11px;font-weight:500;border:none;background:transparent;color:#888;border-radius:9px;cursor:pointer}
+.tab.on{background:#fff;color:#1a1a1a;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sc{display:none}.sc.on{display:block}
+.card{background:#fff;border-radius:14px;padding:1rem 1.125rem;margin-bottom:.75rem;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.lbl{font-size:11px;color:#888;margin-bottom:5px;letter-spacing:.02em}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:.75rem}
+.mc{background:#f8f8f4;border-radius:10px;padding:.7rem .9rem}
+.mc .v{font-size:19px;font-weight:600}
+.mc .l{font-size:10px;color:#999;margin-top:2px}
+.pbb{height:7px;background:#ebebeb;border-radius:4px;margin-top:5px;overflow:hidden}
+.pbf{height:100%;background:#1D9E75;border-radius:4px;transition:width .4s}
+.crow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0ec}
+.crow:last-child{border-bottom:none}
+.cbtn{width:32px;height:32px;border-radius:50%;border:1.5px solid #ddd;background:transparent;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
+.cbtn.ok{background:#1D9E75;border-color:#1D9E75;color:#fff}
+.cbtn.ng{background:#D85A30;border-color:#D85A30;color:#fff}
+.btn{width:100%;padding:10px;background:#fff;border:1px solid #ddd;border-radius:10px;font-size:13px;font-weight:500;color:#1a1a1a;cursor:pointer;margin-top:.5rem}
+.btn:hover{background:#f8f8f4}
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:9px;font-weight:500}
+.b-ok{background:#eaf3de;color:#3B6D11}
+.b-used{background:#faeeda;color:#854F0B}
+.msr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f0ec}
+.msr:last-child{border-bottom:none}
+.msd{width:13px;height:13px;border-radius:50%;border:2px solid #ddd;flex-shrink:0}
+.msd.done{background:#1D9E75;border-color:#1D9E75}
+.wi{display:flex;gap:6px;margin-top:.625rem;flex-wrap:wrap}
+.wi input[type=number]{width:100px;padding:9px 10px;border:1px solid #ddd;border-radius:10px;font-size:14px;background:#fff;color:#1a1a1a}
+.wi input[type=text]{flex:1;min-width:100px;padding:9px 10px;border:1px solid #ddd;border-radius:10px;font-size:13px;background:#fff;color:#1a1a1a}
+.wi button{padding:9px 14px;border:1px solid #ddd;border-radius:10px;background:#fff;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap}
+.wi button:hover{background:#f8f8f4}
+.motiv{background:#f0f7f4;border-radius:12px;padding:1rem 1.125rem;margin-bottom:.75rem;text-align:center;font-size:14px;color:#0F6E56;line-height:1.6;font-weight:500}
+canvas{width:100%!important;display:block}
+.wlog{font-size:12px;max-height:160px;overflow-y:auto;color:#888}
+.wlog-row{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid #f0f0ec}
+.wlog-row:last-child{border-bottom:none}
+.miss-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#D85A30;margin-right:4px;flex-shrink:0;margin-top:3px}
+.pfc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.pfc-c{text-align:center;background:#f8f8f4;border-radius:9px;padding:.6rem}
+.tag{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.predict-box{background:#f0f5ff;border-radius:10px;padding:.75rem 1rem;margin-top:.625rem;font-size:13px;color:#185FA5;line-height:1.7}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}
+.wd{border-radius:5px;height:26px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:500}
+.wd.full{background:#1D9E75;color:#fff}
+.wd.part{background:#a8d9c2;color:#0F6E56}
+.wd.miss{background:#f7d5cc;color:#D85A30}
+.wd.future{background:#f0f0ec;color:#bbb}
+.legend{display:flex;gap:10px;margin-top:8px;font-size:10px;color:#999;justify-content:center;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:3px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <h1>兒玉ダイエット</h1>
+    <div class="streak-badge">🔥 <span class="sn" id="snum">0</span><span class="sl">日連続</span></div>
+  </div>
+  <div class="tabs">
+    <button class="tab on" onclick="go('home',0)">ホーム</button>
+    <button class="tab" onclick="go('check',1)">食事</button>
+    <button class="tab" onclick="go('weight',2)">体重</button>
+    <button class="tab" onclick="go('goal',3)">目標</button>
+  </div>
+
+  <div id="home" class="sc on">
+    <div class="motiv" id="mv"></div>
+    <div class="mg">
+      <div class="mc"><div class="v" id="h-cw">95.0<span style="font-size:12px">kg</span></div><div class="l">現在の体重</div></div>
+      <div class="mc"><div class="v" id="h-df" style="color:#1D9E75">±0.0<span style="font-size:12px">kg</span></div><div class="l">スタートから</div></div>
+      <div class="mc"><div class="v" id="h-rm">10.0<span style="font-size:12px">kg</span></div><div class="l">目標まで</div></div>
+      <div class="mc"><div class="v" id="h-pg">0<span style="font-size:12px">%</span></div><div class="l">達成率</div></div>
+    </div>
+    <div class="card">
+      <div class="lbl">今日の食事ルール達成状況</div>
+      <div class="pbb"><div class="pbf" id="h-pb" style="width:0%"></div></div>
+      <div style="font-size:11px;color:#999;margin-top:5px" id="h-pt">0 / 4 完了</div>
+    </div>
+    <div class="card">
+      <div class="lbl">今週の達成カレンダー</div>
+      <div class="week-grid" id="wgrid"></div>
+      <div style="display:flex;gap:8px;margin-top:6px;font-size:9px;color:#999">
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:10px;height:10px;border-radius:3px;background:#1D9E75;display:inline-block"></span>全達成</span>
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:10px;height:10px;border-radius:3px;background:#a8d9c2;display:inline-block"></span>一部</span>
+        <span style="display:flex;align-items:center;gap:3px"><span style="width:10px;height:10px;border-radius:3px;background:#f7d5cc;display:inline-block"></span>未達</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">今月のチートデー状況</div>
+      <div class="tag" id="h-ch"></div>
+    </div>
+  </div>
+
+  <div id="check" class="sc">
+    <div class="card">
+      <div class="lbl">今日の食事チェック（4項目）</div>
+      <div class="crow"><span style="font-size:13px;flex:1;margin-right:8px">朝プロテイン or ゆで卵</span><div style="display:flex;gap:5px"><button class="cbtn" id="c0o" onclick="ck(0,true)">○</button><button class="cbtn" id="c0n" onclick="ck(0,false)">✕</button></div></div>
+      <div class="crow"><span style="font-size:13px;flex:1;margin-right:8px">昼ナッツ＋プロテイン</span><div style="display:flex;gap:5px"><button class="cbtn" id="c1o" onclick="ck(1,true)">○</button><button class="cbtn" id="c1n" onclick="ck(1,false)">✕</button></div></div>
+      <div class="crow"><span style="font-size:13px;flex:1;margin-right:8px">夕食を鍋 or せいろにした</span><div style="display:flex;gap:5px"><button class="cbtn" id="c2o" onclick="ck(2,true)">○</button><button class="cbtn" id="c2n" onclick="ck(2,false)">✕</button></div></div>
+      <div class="crow"><span style="font-size:13px;flex:1;margin-right:8px">惣菜を1つだけにした</span><div style="display:flex;gap:5px"><button class="cbtn" id="c3o" onclick="ck(3,true)">○</button><button class="cbtn" id="c3n" onclick="ck(3,false)">✕</button></div></div>
+    </div>
+    <div class="card">
+      <div class="lbl">チートデー管理（週1回ペース）</div>
+      <div id="cl"></div>
+      <button class="btn" onclick="useCheat()">今日チートデーを使う</button>
+    </div>
+  </div>
+
+  <div id="weight" class="sc">
+    <div class="card">
+      <div class="lbl">体重＋一言を記録する</div>
+      <div class="wi">
+        <input type="number" id="wi" placeholder="kg 例：94.5" step="0.1" min="40" max="200">
+        <input type="text" id="wcmt" placeholder="一言メモ（任意）" maxlength="20">
+        <button onclick="addW()">記録</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:8px">体重グラフ</div>
+      <canvas id="wc" height="200"></canvas>
+      <div class="legend">
+        <span><span style="width:14px;height:2px;background:#185FA5;display:inline-block"></span>実績</span>
+        <span><span style="width:14px;height:0;border-top:2px dashed #1D9E75;display:inline-block"></span>目標</span>
+        <span><span style="width:14px;height:0;border-top:2px dashed #9BBFF0;display:inline-block"></span>予測</span>
+        <span><span style="width:8px;height:8px;border-radius:50%;background:#D85A30;display:inline-block"></span>ルール未達日</span>
+      </div>
+    </div>
+    <div class="card" id="pcard" style="display:none">
+      <div class="lbl">体重予測ライン</div>
+      <div class="predict-box" id="pbox"></div>
+    </div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:6px">記録履歴</div>
+      <div class="wlog" id="wlog"></div>
+    </div>
+  </div>
+
+  <div id="goal" class="sc">
+    <div class="card">
+      <div class="lbl">目標達成率</div>
+      <div class="pbb" style="margin-top:6px"><div class="pbf" id="gb" style="width:0%"></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:11px;color:#999"><span>95kg スタート</span><span>85kg ゴール</span></div>
+    </div>
+    <div class="card">
+      <div class="lbl">マイルストーン</div>
+      <div class="msr"><div class="msd" id="ms0"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">1ヶ月目</div><div style="font-size:11px;color:#999">習慣が定着し始める</div></div><span style="font-size:12px;color:#999">93kg</span></div>
+      <div class="msr"><div class="msd" id="ms1"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">3ヶ月目</div><div style="font-size:11px;color:#999">服のサイズが変わる</div></div><span style="font-size:12px;color:#999">90kg</span></div>
+      <div class="msr"><div class="msd" id="ms2"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">6ヶ月目</div><div style="font-size:11px;color:#999">周りから気づかれ始める</div></div><span style="font-size:12px;color:#999">87kg</span></div>
+      <div class="msr"><div class="msd" id="ms3"></div><div style="flex:1"><div style="font-size:13px;font-weight:500">10ヶ月目</div><div style="font-size:11px;color:#1D9E75;font-weight:600">目標達成！</div></div><span style="font-size:12px;color:#1D9E75;font-weight:600">85kg</span></div>
+    </div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:8px">PFC目標（1日）</div>
+      <div class="pfc-grid">
+        <div class="pfc-c"><div style="font-size:17px;font-weight:600;color:#185FA5">150g</div><div style="font-size:10px;color:#999;margin-top:2px">タンパク質</div></div>
+        <div class="pfc-c"><div style="font-size:17px;font-weight:600;color:#BA7517">45g</div><div style="font-size:10px;color:#999;margin-top:2px">脂質</div></div>
+        <div class="pfc-c"><div style="font-size:17px;font-weight:600;color:#3B6D11">130g</div><div style="font-size:10px;color:#999;margin-top:2px">糖質</div></div>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:#999;text-align:center">目標カロリー：1,500〜1,600 kcal/日</div>
+    </div>
+  </div>
+</div>
+
+<script>
+var MV=["鍋の日をメインに。それだけで勝てる。","惣菜1つ。たったそれだけが積み重なる。","朝プロテイン飲んだ？夜の食欲が減る。","チートデーは計画通り。崩れじゃない。","10ヶ月後の自分に投資する日。","鶏・サバ・豆腐。食材は揃ってる。","せいろの日は最強の日。","85kgの自分はもう始まってる。","結果より習慣。習慣より行動。","今日できることを1つだけやる。"];
+var NC=4;
+var S={weights:[],checks:Array(NC).fill(null),history:{},cheats:[],lcd:""};
+try{var _=localStorage.getItem("kd5");if(_)S=JSON.parse(_);}catch(e){}
+var TD=new Date().toDateString();
+if(S.lcd!==TD){if(S.lcd)S.history[S.lcd]=S.checks.slice();S.checks=Array(NC).fill(null);S.lcd=TD;sv();}
+function sv(){S.history[TD]=S.checks.slice();try{localStorage.setItem("kd5",JSON.stringify(S));}catch(e){}}
+document.getElementById("mv").textContent=MV[new Date().getDate()%MV.length];
+function cw(){return S.weights.length?S.weights[S.weights.length-1].w:95.0;}
+
+function streak(){
+  var n=0,d=new Date();
+  if(S.checks.every(function(v){return v===true;}))n++;
+  d.setDate(d.getDate()-1);
+  for(var i=0;i<365;i++){
+    var h=S.history[d.toDateString()];
+    if(!h||!h.every(function(v){return v===true;}))break;
+    n++;d.setDate(d.getDate()-1);
+  }
+  return n;
+}
+
+function rHome(){
+  var w=cw(),df=parseFloat((w-95).toFixed(1)),rm=parseFloat(Math.max(0,w-85).toFixed(1));
+  var pg=Math.max(0,Math.min(100,Math.round((10-(w-85))/10*100)));
+  document.getElementById("h-cw").innerHTML=w.toFixed(1)+'<span style="font-size:12px">kg</span>';
+  var de=document.getElementById("h-df");
+  de.innerHTML=(df<=0?'':'+')+df.toFixed(1)+'<span style="font-size:12px">kg</span>';
+  de.style.color=df<=0?"#1D9E75":"#D85A30";
+  document.getElementById("h-rm").innerHTML=rm.toFixed(1)+'<span style="font-size:12px">kg</span>';
+  document.getElementById("h-pg").innerHTML=pg+'<span style="font-size:12px">%</span>';
+  var done=S.checks.filter(function(c){return c===true;}).length;
+  document.getElementById("h-pb").style.width=Math.round(done/NC*100)+"%";
+  document.getElementById("h-pt").textContent=done+" / "+NC+" 完了";
+  document.getElementById("snum").textContent=streak();
+  // チートデー
+  var now=new Date(),ym=now.getFullYear()+"-"+(now.getMonth()+1);
+  var used=S.cheats.filter(function(c){return c.indexOf(ym)===0;}).length;
+  var wk=Math.ceil(now.getDate()/7),rem=Math.max(0,wk-used);
+  var el=document.getElementById("h-ch");el.innerHTML='';
+  for(var i=0;i<used;i++){var s=document.createElement('span');s.className='badge b-used';s.textContent='使用済';el.appendChild(s);}
+  if(rem>0){var s2=document.createElement('span');s2.className='badge b-ok';s2.textContent='今週あと'+rem+'回';el.appendChild(s2);}
+  rWeek();
+}
+
+function rWeek(){
+  var g=document.getElementById("wgrid");g.innerHTML='';
+  var days=['日','月','火','水','木','金','土'];
+  var now=new Date(),dow=now.getDay();
+  for(var i=0;i<7;i++){
+    var d2=new Date(now);d2.setDate(now.getDate()-dow+i);
+    var el=document.createElement('div');el.className='wd';el.textContent=days[i];
+    if(i>dow){el.classList.add('future');}
+    else if(i===dow){
+      var dn=S.checks.filter(function(v){return v===true;}).length;
+      el.classList.add(dn===NC?'full':dn>0?'part':'miss');
+    } else {
+      var h=S.history[d2.toDateString()];
+      if(!h)el.classList.add('future');
+      else el.classList.add(h.every(function(v){return v===true;})?'full':h.some(function(v){return v===true;})?'part':'miss');
+    }
+    g.appendChild(el);
+  }
+}
+
+function go(id,i){
+  document.querySelectorAll(".sc").forEach(function(s){s.classList.remove("on");});
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("on");});
+  document.getElementById(id).classList.add("on");
+  document.querySelectorAll(".tab")[i].classList.add("on");
+  if(id==="weight")rChart();
+  else if(id==="home")rHome();
+  else if(id==="check")rCheck();
+  else if(id==="goal")rGoal();
+}
+
+function ck(i,v){S.checks[i]=v;sv();rCBtns();rHome();}
+function rCBtns(){for(var j=0;j<NC;j++){document.getElementById("c"+j+"o").className="cbtn"+(S.checks[j]===true?" ok":"");document.getElementById("c"+j+"n").className="cbtn"+(S.checks[j]===false?" ng":"");}}
+
+function rCheck(){
+  rCBtns();
+  var now=new Date(),ym=now.getFullYear()+"-"+(now.getMonth()+1);
+  var used=S.cheats.filter(function(c){return c.indexOf(ym)===0;});
+  var wk=Math.ceil(now.getDate()/7),avail=wk-used.length;
+  var cl=document.getElementById("cl");cl.innerHTML='';
+  used.forEach(function(c){
+    var r=document.createElement('div');r.className='crow';
+    r.innerHTML='<span style="font-size:13px">'+c+'</span><span class="badge b-used">使用済</span>';cl.appendChild(r);
+  });
+  var r2=document.createElement('div');r2.className='crow';
+  r2.innerHTML=avail>0?'<span style="font-size:13px;color:#1D9E75">今週あと <b>'+avail+'</b> 回使えます</span>':'<span style="font-size:12px;color:#bbb">今週分は使い切りました</span>';
+  cl.appendChild(r2);
+}
+
+function useCheat(){
+  var now=new Date(),ym=now.getFullYear()+"-"+(now.getMonth()+1);
+  var used=S.cheats.filter(function(c){return c.indexOf(ym)===0;}).length;
+  var wk=Math.ceil(now.getDate()/7);
+  if(used>=wk){alert("今週のチートデーは使い切りました！\n来週また使えます。");return;}
+  if(confirm("今日チートデーを使いますか？\n好きなものを食べてOK！")){
+    S.cheats.push(now.getFullYear()+"-"+(now.getMonth()+1)+"-"+now.getDate());
+    sv();rCheck();rHome();
+  }
+}
+
+var CI=null;
+function rChart(){
+  var ctx=document.getElementById("wc").getContext("2d");
+  var labels=S.weights.map(function(w){return w.d;});
+  var data=S.weights.map(function(w){return w.w;});
+  var pColors=S.weights.map(function(w){return w.miss?"#D85A30":"#185FA5";});
+  var pRadius=S.weights.map(function(w){return w.miss?7:4;});
+
+  // 予測ライン
+  var pLabels=[],pData=[];
+  if(S.weights.length>=2){
+    var rate=(S.weights[S.weights.length-1].w-S.weights[0].w)/(S.weights.length-1);
+    if(rate<0){
+      var last=S.weights[S.weights.length-1];
+      var daysLeft=Math.ceil((last.w-85)/Math.abs(rate));
+      var goalDate=new Date();goalDate.setDate(goalDate.getDate()+daysLeft);
+      var steps=Math.min(10,Math.ceil(daysLeft/14));
+      for(var i=0;i<=steps;i++){
+        var pd=new Date();pd.setDate(pd.getDate()+i*Math.floor(daysLeft/steps));
+        pLabels.push(pd.toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"}));
+        pData.push(parseFloat(Math.max(85,last.w+rate*i*Math.floor(daysLeft/steps)).toFixed(1)));
+      }
+      document.getElementById("pcard").style.display="block";
+      var months=Math.floor(daysLeft/30);
+      document.getElementById("pbox").innerHTML=
+        "このペースだと <b style='color:#185FA5'>"+goalDate.toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric"})+"</b> に85kg達成予測。<br>あと約"+months+"ヶ月。毎日の積み重ねが最速の近道です。";
+    }
+  }
+
+  // allLabels統合
+  var allL=labels.slice();
+  pLabels.forEach(function(l){if(allL.indexOf(l)===-1)allL.push(l);});
+  var dA=allL.map(function(l,i){return i<data.length?data[i]:null;});
+  var pA=allL.map(function(l){var pi=pLabels.indexOf(l);return pi!==-1?pData[pi]:null;});
+
+  if(CI)CI.destroy();
+  CI=new Chart(ctx,{
+    type:"line",
+    data:{
+      labels:allL.length?allL:["開始"],
+      datasets:[
+        {label:"体重",data:dA.length?dA:[95],borderColor:"#185FA5",backgroundColor:"rgba(24,95,165,0.07)",borderWidth:2,
+         pointRadius:pRadius.concat(Array(Math.max(0,allL.length-data.length)).fill(0)),
+         pointBackgroundColor:pColors.concat(Array(Math.max(0,allL.length-data.length)).fill("#185FA5")),
+         tension:0.3,fill:true,spanGaps:false},
+        {label:"目標",data:allL.map(function(){return 85;}),borderColor:"#1D9E75",borderWidth:1.5,borderDash:[4,4],pointRadius:0,fill:false},
+        {label:"予測",data:pA,borderColor:"#9BBFF0",borderWidth:1.5,borderDash:[3,3],pointRadius:0,fill:false,spanGaps:false}
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{afterLabel:function(c){
+          var i=c.dataIndex;
+          if(S.weights[i]){
+            var out=[];
+            if(S.weights[i].miss)out.push("⚠ ルール未達の日");
+            if(S.weights[i].comment)out.push("💬 "+S.weights[i].comment);
+            return out.join("\n");
+          }
+          return "";
+        }}}
+      },
+      scales:{y:{min:80,max:100,ticks:{font:{size:10}}},x:{ticks:{font:{size:10},maxRotation:40}}}
+    }
+  });
+
+  var log=document.getElementById("wlog");
+  if(!S.weights.length){log.textContent="まだ記録がありません";return;}
+  log.innerHTML=[].concat(S.weights).reverse().map(function(w){
+    var miss=w.miss?'<span class="miss-dot"></span>':'';
+    var cmt=w.comment?'<div style="font-size:11px;color:#bbb;margin-top:1px">💬 '+w.comment+'</div>':'';
+    return '<div class="wlog-row">'+miss+'<span>'+w.d+'</span><div style="text-align:right"><span style="font-weight:500">'+w.w.toFixed(1)+' kg</span>'+cmt+'</div></div>';
+  }).join('');
+}
+
+function addW(){
+  var v=parseFloat(document.getElementById("wi").value);
+  if(isNaN(v)||v<40||v>200){alert("体重を正しく入力してください");return;}
+  var cmt=document.getElementById("wcmt").value.trim();
+  var d=new Date().toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"});
+  var allOk=S.checks.every(function(c){return c===true;});
+  S.weights.push({d:d,w:v,comment:cmt,miss:!allOk});
+  if(S.weights.length>60)S.weights.shift();
+  sv();
+  document.getElementById("wi").value="";document.getElementById("wcmt").value="";
+  rChart();rHome();
+}
+
+function rGoal(){
+  var w=cw(),pg=Math.max(0,Math.min(100,Math.round((10-(w-85))/10*100)));
+  document.getElementById("gb").style.width=pg+"%";
+  [93,90,87,85].forEach(function(m,i){
+    document.getElementById("ms"+i).className="msd"+(w<=m?" done":"");
+  });
+}
+
+rHome();
+</script>
+</body>
+</html>
